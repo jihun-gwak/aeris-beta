@@ -66,6 +66,30 @@
     if(!places.some(p=>p.id===id))throw Error('Unsupported place')
     return 'https://api.weather.gc.ca/collections/citypageweather-realtime/items/'+id+'?f=json'
   }
-  root.MoriWeather={places,normalize,outfit,kind,fmt,endpoint}
+  // SWOB observations report snow already on the ground, independently of precipitation.
+  const stations={'ab-52':'3031094','ab-49':'3050519','bc-74':'1108395','on-143':'6158355'}
+  const snowTTL=75*60000
+  function snowEndpoint(id,now=Date.now()){
+    if(!places.some(p=>p.id===id))throw Error('Unsupported place')
+    const start=new Date(now-snowTTL).toISOString().slice(0,16)+':00Z'
+    return 'https://api.weather.gc.ca/collections/swob-realtime/items?f=json&clim_id-value='+stations[id]+
+      '&datetime='+start+'/..&limit=100&properties=stn_nam-value,date_tm-value,snw_dpth,snw_dpth-uom,snw_dpth-qa,clim_id-value'
+  }
+  function snowReading(collection,id,now=Date.now()){
+    if(!Array.isArray(collection?.features)||!places.some(p=>p.id===id))return null
+    let best=null
+    for(const feature of collection.features){
+      const p=feature?.properties
+      if(!p||p['clim_id-value']!==stations[id]||p['snw_dpth-uom']!=='cm')continue
+      const cm=p.snw_dpth,station=p['stn_nam-value'],time=p['date_tm-value']
+      if(!Number.isFinite(cm)||cm<0||cm>1000||typeof station!=='string'||!station.trim())continue
+      if(typeof time!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(time))continue
+      const stamp=Date.parse(time)
+      if(!Number.isFinite(stamp)||stamp>now||now-stamp>snowTTL||stamp<=best?.stamp)continue
+      best={station,stamp,cm,time,feature}
+    }
+    return best
+  }
+  root.MoriWeather={snowEndpoint,snowReading,snowTTL,places,normalize,outfit,kind,fmt,endpoint}
   if(typeof module==='object')module.exports=root.MoriWeather
 })(typeof globalThis!=='undefined'?globalThis:this)

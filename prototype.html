@@ -25,6 +25,25 @@ dialog::backdrop{background:#08132035}h2{font-size:21px;margin:0}#choices{displa
 #statusText{max-width:210px;text-align:right;font-size:13px;line-height:1.3}
 #bottom{padding-bottom:max(12px,env(safe-area-inset-bottom));}
 @media(max-height:720px){#temp{font-size:60px}#recommend{margin-top:2px}#panel .row{padding-bottom:3px}#hours button{gap:2px}#summary{margin-top:-6px}}
+
+#statusText{max-width:54%;font-weight:600;text-shadow:0 1px 4px #172e49}
+#statusText span{display:block;font-size:10px;font-weight:500;margin-top:3px;text-transform:uppercase;letter-spacing:.025em}
+#follow{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px;min-height:46px;border-top:1px solid #ffffff35;margin-top:14px}
+#auto{appearance:none;flex:none;width:46px;height:26px;border-radius:30px;background:#63758d;padding:3px}
+#auto::after{content:'';display:block;border-radius:50%;background:white;width:20px;height:20px;box-shadow:0 1px 6px #0016}
+#auto:checked{background:#1f9e8c}#auto:checked::after{margin-left:20px}
+#choices button[aria-pressed=true]{font-weight:600}
+#choices button i{box-shadow:inset 0 3px 4px #fff4,inset 0 -4px 6px #15334a40}
+#panel .row{gap:4px}#mode{border-radius:25px;background:#0b224233;padding:3px}
+#hours button{border-radius:19px}#hours button[aria-pressed=true]{box-shadow:inset 0 1px 2px #fff,0 2px 6px #13244614}
+#hours button:focus-visible{outline:2px solid white;outline-offset:-3px}
+#hours button[aria-pressed=true]:focus-visible{outline-color:#244566}
+#dailyBtn{font-size:14px}#dress{white-space:nowrap;padding:0 13px}
+#summary{pointer-events:none}#place{pointer-events:auto}
+#bottom{background:linear-gradient(transparent,#1736557a 15%,#0a2547e0)}
+#closet{max-height:80dvh;overflow-y:auto}
+@media(max-width:360px){#dailyBtn{font-size:12px}#bottom{padding-inline:9px}#mode button{padding:0 9px}#feel{font-size:12px}#choices button{min-width:47px;font-size:12px}#dress{font-size:13px}}
+@media(max-height:700px){#hours button{padding-block:4px}#panel{padding:5px 6px}#depth{padding-top:3px}#mode button{min-height:34px}#condition{font-size:16px}#liveStatus{font-size:11px}}
 </style>
 <main>
 <canvas></canvas>
@@ -32,11 +51,11 @@ dialog::backdrop{background:#08132035}h2{font-size:21px;margin:0}#choices{displa
 <div id="summary" aria-live="polite"><h1><button id="place" aria-label="Change city">Calgary ▾</button></h1><div id="temp"></div><div id="condition"></div><small id="feel"></small><div id="recommend"></div><div id="liveStatus" aria-live="polite"></div></div>
 <button id="pet" aria-label="Tap Mori to hop"></button>
 <div id="bottom">
-<div class="row"><button class="glass" id="dress"><svg viewBox="0 0 24 24"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>　Dress Mori</button><span id="statusText">Interactive demo</span></div>
+<div class="row"><button class="glass" id="dress"><svg viewBox="0 0 24 24"><path d="M8 3 2 6l2 6 3-1v10h10V11l3 1 2-6-6-3a4 4 0 0 1-8 0Z"/></svg>　Dress Mori</button><span aria-live="polite" id="statusText">Interactive demo</span></div>
 <div class="glass" id="panel"><div class="row"><div id="mode"><button id="live">Live</button><button id="demo" aria-pressed="true">Demo</button></div><button id="dailyBtn" hidden>7-day forecast</button></div><section id="hours"></section><label id="depth">Demo snow depth<input type="range" min="0" max="50" value="8"><output>8 cm</output></label></div>
 </div>
-<dialog id="closet"><div class="row"><h2>Mori’s wardrobe</h2><button aria-label="Cancel changes" id="cancel">✕</button></div><small id="wardrobeRecommendation"></small><div id="choices"></div><small id="tip"></small><button id="apply">Wear this</button></dialog>
-<dialog id="info"><h2>Meet Mori</h2><p>Pick Live for Canadian city forecasts, or Demo for a snow simulation. The model snow depth is not a measurement. Tap Mori for a hop.</p><p>Live forecasts use Environment and Climate Change Canada City Page Weather (experimental), when available. Always consult <a style="color:white" href="https://weather.gc.ca/" target="_blank" rel="noopener">official forecasts and alerts</a>. Outfit ideas are general suggestions. Outfits and selected city are saved on this device.</p><form method="dialog"><button class="glass" style="width:100%">Got it</button></form></dialog>
+<dialog id="closet"><div class="row"><h2>Mori’s wardrobe</h2><button aria-label="Cancel changes" id="cancel">✕</button></div><small id="wardrobeRecommendation"></small><label id="follow">Dress for the weather<input id="auto" type="checkbox" role="switch"></label><div id="choices"></div><small id="tip"></small><button id="apply">Wear this</button></dialog>
+<dialog id="info"><h2>Meet Mori</h2><p>Pick Live for Canadian city forecasts, or Demo for a snow simulation. In Live, Now shows recent snow on the ground at the named station when available. Measurements are preliminary and can vary across town. Mori is 50 cm tall in this illustration. Tap to hop out of the snow.</p><p>Live forecasts use Environment and Climate Change Canada City Page Weather and SWOB station data (experimental), when available. Always consult <a style="color:white" href="https://weather.gc.ca/" target="_blank" rel="noopener">official forecasts and alerts</a>. Outfit ideas are general suggestions. Outfits and selected city are saved on this device.</p><form method="dialog"><button class="glass" style="width:100%">Got it</button></form></dialog>
 <dialog id="locations"><div class="row"><h2>Choose a city</h2><button id="closeLocations" aria-label="Close">✕</button></div><div id="places"></div></dialog><dialog id="daily"><div class="row"><h2>Official forecast</h2><button id="closeDaily" aria-label="Close">✕</button></div><div id="dayRows"></div><small>Environment and Climate Change Canada</small></dialog></main>
 <script src="weather.js"></script>
 <script>
@@ -47,15 +66,46 @@ const demoForecast=[
  ['7 PM',-9,-15,'Light snow',29,1],['8 PM',-9,-13,'Cloudy',29,0],['9 PM',-10,-14,'Clear',29,0]]
 const outfits=['Puffer','Parka','Knit','Fleece','Tee'],colors=['#ff7840','#269793','#ce7299','#6279ba','#e4b674']
 let forecast=demoForecast,hour=0,coat=0,draft=0,depth=8,level=8,jump=-5000,mode='demo',liveData=null,requestNumber=0
-let place=Weather.places[0],liveRequested=false
-try{coat=Number(localStorage.mori)||0;if(!colors[coat])coat=0;place=Weather.places.find(p=>p.id===localStorage.moriPlace)||place}catch{}
-const closet=$('#closet'),range=$('input'),motion=matchMedia('(prefers-reduced-motion: reduce)')
+let place=Weather.places[0],liveRequested=false,autoDress=true
+try{autoDress=localStorage.autoDress!=='off'&&(localStorage.autoDress==='on'||localStorage.mori==null);coat=Number(localStorage.mori)||0;if(!colors[coat])coat=0;place=Weather.places.find(p=>p.id===localStorage.moriPlace)||place}catch{}
+const closet=$('#closet'),range=$('#depth input'),motion=matchMedia('(prefers-reduced-motion: reduce)')
 const number=n=>n==null?'–':Math.round(n)+'°'
 const activeRow=()=>mode==='live'&&liveData?liveData.rows[hour]:({temp:forecast[hour][1],feels:forecast[hour][2],kind:Weather.kind(forecast[hour][3])})
 const icon=n=>{
  const k=Weather.kind(forecast[n][3])
  const glyph=k==='clear'?'☀':k==='snow'?'❄':k==='rain'?'☂':k==='storm'?'ϟ':k==='ice'?'❄':k==='fog'?'≋':k==='cloud'?'☁':'–'
  return '<span aria-hidden="true" style="font-size:23px;line-height:25px">'+glyph+'</span>'
+}
+let snow=null,snowLoading=false,snowCached=false,snowExpiry
+const snowNow=()=>mode==='live'&&hour===0&&snow&&Date.now()-snow.stamp<=Weather.snowTTL?snow:null
+function snowUI(){
+ const reading=snowNow()
+ const status=$('#statusText')
+ if(mode==='demo'){
+  status.textContent='Snow simulation'
+  depth=+range.value
+  $('output').textContent=depth+' cm'
+ }else{
+  depth=Math.min(50,reading?.cm??0)
+  status.textContent=hour?'Snow depth · Now only':reading?reading.cm+' cm on ground':snowLoading?'Checking snow…':'No recent snow reading'
+  if(reading){
+   const sub=document.createElement('span')
+   sub.textContent=(snowCached?'Cached · ':'')+Weather.fmt(reading.time,liveData.zone)+' · '+reading.station
+   status.append(sub)
+  }
+ }
+}
+function setSnow(reading,loading=false,cached=false){
+ clearTimeout(snowExpiry)
+ snow=reading;snowLoading=loading;snowCached=cached
+ if(snow)snowExpiry=setTimeout(()=>setSnow(null),Math.max(1,snow.stamp+Weather.snowTTL-Date.now()+1))
+ snowUI()
+}
+function updateOutfit(){
+ const rec=Weather.outfit(activeRow())
+ if(autoDress&&rec.coat!=null)coat=rec.coat
+ $('#recommend').textContent=rec.name
+ $('#dress').title=autoDress?'Follows the forecast':'Custom outfit'
 }
 function setButtons(){
  $('#live').setAttribute('aria-pressed',mode==='live')
@@ -70,12 +120,12 @@ function select(n){
  $('#condition').textContent=sky+' · '+time
  const row=activeRow()
  $('#feel').textContent=(f==null?'Feels like unavailable':'Feels like '+number(f))+(row.wind!=null?' · Wind '+Math.round(row.wind)+' km/h':'')+(row.pop!=null?' · Precip '+row.pop+'%':'')
- const rec=Weather.outfit(row)
- $('#recommend').textContent=rec.name
- range.value=d??0;range.oninput()
+ updateOutfit()
+ range.value=d??0;snowUI()
+ if(closet.open)choose($('#auto').checked?Weather.outfit(row).coat??draft:draft)
  Array.from($('#hours').children).forEach((el,i)=>el.setAttribute('aria-pressed',i===n))
 }
-range.oninput=()=>{depth=mode==='live'?0:+range.value;$('output').textContent=depth+' cm'}
+range.oninput=snowUI
 function renderHours(){
  $('#hours').replaceChildren()
  forecast.forEach(([time,t],n)=>{
@@ -88,30 +138,31 @@ function renderHours(){
  $('#hours').scrollLeft=0
 }
 function showDemo(message='Interactive demo • not live weather'){
- mode='demo';liveData=null;forecast=demoForecast;$('#place').textContent='Calgary ▾';$('#statusText').textContent='Snow simulation';$('#liveStatus').textContent=message;setButtons();renderHours();select(0)
+ mode='demo';liveData=null;setSnow(null);forecast=demoForecast;$('#place').textContent='Calgary ▾';$('#statusText').textContent='Snow simulation';$('#liveStatus').textContent=message;setButtons();renderHours();select(0)
 }
 function safeCache(id){try{return JSON.parse(localStorage.getItem('weather:'+id)||'null')}catch{return null}}
 function storeCache(id,payload){try{localStorage.setItem('weather:'+id,JSON.stringify(payload))}catch{}}
 let nativePending=new Map()
 window.receiveNativeWeather=(id,result)=>{const pending=nativePending.get(id);if(pending){nativePending.delete(id);clearTimeout(pending.timer);result.ok?pending.resolve(result.data):pending.reject(new Error('Weather unavailable'))}}
-async function fetchWeather(id,requestId){
+async function fetchWeather(id,requestId,type='weather'){
+ const timeout=type==='snow'?18000:10000
  if(window.ReactNativeWebView){
   return new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>{nativePending.delete(requestId);reject(Error('Timeout'))},10000)
+   const timer=setTimeout(()=>{nativePending.delete(requestId);reject(Error('Timeout'))},timeout)
    nativePending.set(requestId,{resolve,reject,timer})
-   window.ReactNativeWebView.postMessage(JSON.stringify({type:'weather',id,requestId}))
+   window.ReactNativeWebView.postMessage(JSON.stringify({type,id,requestId}))
   })
  }
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000)
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout)
  try{
-  const url=location.protocol==='https:'&&location.pathname==='/demo'?'/api/weather?id='+encodeURIComponent(id):Weather.endpoint(id)
+  const url=type==='snow'?Weather.snowEndpoint(id):Weather.endpoint(id)
   const response=await fetch(url,{signal:controller.signal})
   if(!response.ok)throw Error('Weather service unavailable')
   return await response.json()
  } finally{clearTimeout(timer)}
 }
 function applyWeather(payload,fromCache=false){
- const data=Weather.normalize(payload,place);liveData=data;mode='live'
+ const data=Weather.normalize(payload,place);liveData=data;mode='live';snow=null;level=0
  forecast=data.rows.map(r=>[r.label,r.temp,r.feels,r.condition,0,r.kind==='snow'?2:0])
  $('#place').textContent=place.name+' ▾'
  $('#statusText').textContent='Snow depth unavailable'
@@ -125,19 +176,32 @@ function applyWeather(payload,fromCache=false){
  setButtons();renderHours();select(0)
 }
 async function refresh(placeToUse=place){
- place=placeToUse;liveRequested=true;const id=++requestNumber
- $('#liveStatus').textContent='Loading official forecast…'
+ const previous=place
+ place=placeToUse;liveRequested=true;checkedAt=Date.now();const id=++requestNumber
+ $('#liveStatus').textContent='Loading '+place.name+'…'
  $('#locations').close()
- try{localStorage.moriPlace=place.id}catch{}
+ const city=place.id
+ const saved=safeCache('snow:'+city)
+ const cachedSnow=Weather.snowReading(saved,city)
+ const fresh=cachedSnow&&Date.now()-cachedSnow.stamp<5*60000
+ const snowTask=fresh?Promise.resolve(cachedSnow):fetchWeather(city,2*id+1,'snow')
+   .then(value=>Weather.snowReading(value,city)).catch(()=>null)
  try{
-  const payload=await fetchWeather(place.id,id)
+  const payload=await fetchWeather(city,2*id)
   if(id!==requestNumber)return
-  applyWeather(payload);storeCache(place.id,payload)
+  applyWeather(payload);storeCache(city,payload)
  }catch{
   if(id!==requestNumber)return
-  try{const cached=safeCache(place.id);if(!cached)throw Error('No cache');applyWeather(cached,true)}
-  catch{showDemo('Live forecast unavailable · sample data');}
+  try{const cached=safeCache(city);if(!cached)throw Error('No cache');applyWeather(cached,true)}
+  catch{place=previous;showDemo(placeToUse.name+' unavailable · sample data');return}
  }
+ try{localStorage.moriPlace=city}catch{}
+ setSnow(cachedSnow,!fresh,!!cachedSnow)
+ const found=await snowTask
+ if(id!==requestNumber||mode!=='live')return
+ if(found&&!fresh)storeCache('snow:'+city,{features:[found.feature]})
+ const recent=Weather.snowReading({features:[found?.feature,cachedSnow?.feature]},city)
+ setSnow(recent,false,fresh||!found||recent?.stamp>found.stamp)
 }
 $('#live').onclick=()=>refresh()
 $('#demo').onclick=()=>{++requestNumber;liveRequested=false;showDemo()}
@@ -157,14 +221,14 @@ function choose(n){
 }
 outfits.forEach((name,n)=>{
  const b=document.createElement('button')
- b.innerHTML='<i style="background:'+colors[n]+'"></i>'+name;b.onclick=()=>choose(n);$('#choices').append(b)
+ b.innerHTML='<i style="background:'+colors[n]+'"></i>'+name;b.onclick=()=>{$('#auto').checked=false;choose(n)};$('#choices').append(b)
 })
 $('#about').onclick=()=>$('#info').showModal()
 function shareText(){
  const r=activeRow(),rec=Weather.outfit(r)
  const status=mode==='live'?'ECCC observation / forecast':'Sample weather'
- const city=mode==='live'?place.name:'Calgary'
- return 'AERIS · Mori | '+city+' · '+number(r.temp)+' · '+(r.condition||forecast[hour][3])+' · '+rec.name+' ('+status+')'
+ const city=mode==='live'?liveData.place:'Calgary'
+ return 'AERIS · Mori | '+city+' · '+number(r.temp)+' · '+(r.condition||forecast[hour][3])+' · '+rec.name+' · '+forecast[hour][0]+(snowNow()?' · '+snow.cm+' cm on ground at '+snow.station+' ('+Weather.fmt(snow.time,liveData.zone)+')':'')+' ('+status+')'
 }
 $('#share').onclick=async()=>{
  const text=shareText()
@@ -174,12 +238,13 @@ $('#share').onclick=async()=>{
  const c=card.getContext('2d');c.drawImage(canvas,0,0);const zoom=card.width/390;c.scale(zoom,zoom)
  c.fillStyle='#102541';c.fillRect(0,0,390,174);c.fillStyle='white';c.font='600 15px sans-serif';c.fillText('A E R I S   ·   M O R I',22,30)
  c.font='700 52px sans-serif';c.fillText(number(activeRow().temp),22,90)
- c.font='500 17px sans-serif';c.fillText(mode==='live'?place.name:'Calgary · Demo',22,120);c.font='13px sans-serif';c.fillText(mode==='live'?'ECCC weather · '+Weather.fmt(liveData.obs,liveData.zone):'Sample weather · interactive snow simulation',22,146)
+ c.font='500 17px sans-serif';c.fillText(mode==='live'?liveData.place+' · '+forecast[hour][0]:'Calgary · Demo',22,120);c.font='13px sans-serif';c.fillText(mode==='live'?'ECCC · '+(snowNow()?snow.cm+' cm on ground · '+snow.station:Weather.fmt(liveData.obs,liveData.zone)):'Sample weather · interactive snow simulation',22,146)
  card.toBlob(blob=>{if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aeris-mori.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},'image/png')
 }
-$('#dress').onclick=()=>{choose(coat);closet.showModal()}
+$('#dress').onclick=()=>{$('#auto').checked=autoDress;choose(coat);closet.showModal()}
+$('#auto').onchange=()=>{if($('#auto').checked)choose(Weather.outfit(activeRow()).coat??draft)}
 $('#cancel').onclick=()=>closet.close()
-$('#apply').onclick=()=>{coat=draft;try{localStorage.mori=coat}catch{}closet.close()}
+$('#apply').onclick=()=>{autoDress=$('#auto').checked;coat=draft;updateOutfit();try{localStorage.mori=coat;localStorage.autoDress=autoDress?'on':'off'}catch{}closet.close()}
 $('#pet').onclick=()=>{jump=performance.now()}
 let w,h,ratio,scene,sceneKey=''
 function resize(){
@@ -205,16 +270,26 @@ function poly(p,color){
 function backdrop(){
  scene=document.createElement('canvas');scene.width=canvas.width;scene.height=canvas.height
  c=scene.getContext('2d');c.scale(ratio,ratio)
- const dusk=['#ffbb95','#ee9892','#c28ea7','#8c85b6','#7386b2','#395482'][Math.min(5,hour)]
- box(0,0,w,h,0,grad(0,h*.53,'#10274a','#456396',dusk,'#ffe2c0'))
- for(let i=0;i<95;i++)dot(rnd(i)*w,rnd(i+99)*h*.38,.7,.7,'#ffffff80')
- if(Weather.kind(forecast[hour][3])==='clear' || (mode==='demo' && hour<3)){
- const x=w*.78,y=h*(.395+hour*.035),glow=c.createRadialGradient(x,y,1,x,y,88)
- glow.addColorStop(0,'#fff9ce');glow.addColorStop(1,'#ff996600');dot(x,y,88,88,glow);dot(x,y,17,17,'#fff6ce')
- }else dot(w*.8,h*.32,15,15,'#fff8d9')
- for(let i=0;i<60;i++){
- let x=rnd(i)*w,y=(.31+.165*rnd(i+30))*h
- dot(x,y,10+rnd(i+39)*75,rnd(i+12)*3,'#ffede820',-.035)
+ const row=activeRow()
+ const time=mode==='live'?Number(new Intl.DateTimeFormat('en-GB',{timeZone:liveData.zone,hour:'2-digit',hourCycle:'h23'}).format(new Date(row.time))):16+hour
+ const night=time<6||time>=19,dusk=time===6||time===7||time===17||time===18||mode==='demo'&&hour===0
+ const overcast=['snow','fog','cloud','rain','storm','ice'].includes(row.kind)
+ const sky=night?['#091631','#1e3761','#476592','#9ab3c9']:dusk?
+   ['#183358','#51669b','#e89995','#ffdfbc']:overcast?
+   ['#1b3857','#456784','#809ab1','#dae3f4']:['#163b70','#2768a0','#80bce1','#e7eeff']
+ box(0,0,w,h,0,grad(0,h*.56,...sky))
+ if(night||dusk)for(let i=0;i<95;i++)dot(rnd(i)*w,rnd(i+99)*h*.38,.4+rnd(i+1),.4+rnd(i+1),night?'#ffffffa8':'#ffffff45')
+ if(!overcast||mode==='demo'){
+  const x=w*(time<12?.23:.79),y=h*(dusk?.404:.341)
+  const glow=c.createRadialGradient(x,y,1,x,y,96)
+  glow.addColorStop(0,night?'#cce9ff99':'#ffefbdca')
+  glow.addColorStop(1,'#ffeed200')
+  dot(x,y,96,96,glow)
+  dot(x,y,night?13:18,night?13:18,night?'#e3f2ff':'#fff3ca')
+ }
+ for(let i=0;i<(overcast?70:28);i++){
+  let x=rnd(i)*w,y=(.305+.16*rnd(i+30))*h
+  dot(x,y,10+rnd(i+39)*75,rnd(i+12)*(overcast?6:2),dusk?'#ffede820':'#e5f4ff16',-.035)
  }
  for(let layer=0;layer<3;layer++){
  const y=h*(.47+layer*.058)
@@ -233,14 +308,15 @@ function backdrop(){
  }
  }
  dot(w*.5,h*.89,w*1.3,h*.313,grad(h*.57,h,'#e6ecff','#7899c6','#14345b'))
+ if(night)box(0,h*.4,w,h*.6,0,grad(h*.4,h,'#10254c00','#10254c77','#0b1b3b90'))
  c=ctx
 }
 function bunny(t,n){
  const white=grad(-185,-64,'#fffffc','#fffaf2','#dfdfec')
  for(const s of [-1,1]){
  dot(s*23,-10,20,11,'#f4f3ff')
- dot(s*23,-151,15,40,white,s*.17)
- dot(s*24,-155,7,26,'#ffc8c1',s*.17)
+ dot(s*23,-151,15,40,white,s*(.17+.045*Math.sin(t/620)+(motion.matches?0:.12*Math.max(0,1-(t-jump)/430))))
+ dot(s*24,-155,7,26,'#ffc8c1',s*(.17+.045*Math.sin(t/620)+(motion.matches?0:.12*Math.max(0,1-(t-jump)/430))))
  }
  const cloth=grad(-80,0,colors[n],'#16233b')
  box(-43,-80,86,69,28,cloth)
@@ -255,7 +331,7 @@ function bunny(t,n){
  if(n!==4)box(-49,-84,98,28,14,n===3?'#e1dbff':'#194966')
  if(n!==4)box(19,-70,16,35,7,n===3?'#e1dbff':'#22617b')
  dot(0,-107,60,45,white)
- const blink=t%4250<120
+ const blink=t%4250<120||(!motion.matches&&t-jump<170)
  for(const s of [-1,1]){
  dot(s*32,-94,10,5,'#ffa39899')
  dot(s*21,-104,5,blink?1:7,'#1b2938')
@@ -268,7 +344,9 @@ function bunny(t,n){
  }
  if(level>3)dot(-4,n===1||n===3?-160:-149,22,Math.min(8,level/3),'#fff')
 }
-let last=-100
+let last=-100,lastPaint=''
+const paintKey=()=>[mode,hour,liveData?.placeId,liveData?.obs,depth,closet.open,coat,draft,forecast[hour][3]].join('|')
+motion.addEventListener?.('change',()=>{lastPaint=''})
 function draw(now){
  requestAnimationFrame(draw)
  const still=motion.matches,dt=Math.min(80,now-last)
@@ -276,12 +354,14 @@ function draw(now){
  last=now
  let t=still?1000:now
  const open=closet.open
- const key=mode+':'+hour+':'+forecast[hour][3];if(sceneKey!==key){backdrop();sceneKey=key}
+ if(still&&lastPaint===paintKey()&&sceneKey)return
+ if(still)lastPaint=paintKey()
+ const key=mode+':'+hour+':'+forecast[hour][3]+':'+(liveData?.obs||'')+':'+(liveData?.placeId||'');if(sceneKey!==key){backdrop();sceneKey=key}
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(scene,0,0);ctx.scale(ratio,ratio)
- const base=open?Math.min(h*.62,closet.getBoundingClientRect().top-canvas.getBoundingClientRect().top-10):h*.625
- const scale=Math.max(.2,Math.min(w/330,h/815,open?(base-h*.27)/192:1.28))
+ const base=Math.min(h*.626,(open?closet:$('#bottom')).getBoundingClientRect().top-canvas.getBoundingClientRect().top-(open?12:8))
+ const scale=Math.max(.2,Math.min(w/330,h/815,(base-$('#summary').getBoundingClientRect().bottom+canvas.getBoundingClientRect().top-10)/192))
  level+=((open?0:depth)-level)*(still?1:1-Math.exp(-dt/135))
- const hop=still?0:Math.sin(Math.PI*Math.min(1,(now-jump)/500))*40
+ const hop=still||open?0:Math.sin(Math.PI*Math.min(1,(now-jump)/500))*(40+level*.8)*scale
  dot(w/2,base,67*scale,9,'#24497142')
  c.save();c.translate(w/2,base-hop);c.scale(scale,scale*(1+.009*Math.sin(t/550)));bunny(t,open?draft:coat);c.restore()
  const y=base-192*scale*level/50
@@ -291,13 +371,32 @@ function draw(now){
  c.bezierCurveTo(w*.73,y+9,w*.76,base+10,w,base+12)
  c.lineTo(w,h);c.lineTo(0,h);c.fillStyle=grad(y,h,'#f4f8ff','#98b7da','#305075');c.fill()
  }
+ // Snow line follows Mori's standing height. A hop never changes the reading.
+ if(!still&&!open&&level>0&&now-jump>=0&&now-jump<950){
+  for(let i=0;i<38;i++){
+   const age=(now-jump-(i<17?0:460))/480
+   if(age<0||age>1)continue
+   const s=i%2?1:-1,r=(1-age)*3.8*scale+.4
+   const dx=(28+rnd(i+40)*30+age*(35+45*rnd(i+3)))*scale
+   const dy=scale*(150*age*age-(90+80*rnd(i+8))*age)
+   dot(w/2+s*dx,y+dy,r,r,'#ffffffdb')
+  }
+ }
  if(['rain','storm','ice'].includes(Weather.kind(forecast[hour][3])))for(let i=0;i<65;i++){const x=(rnd(i+9)*w+t*.045)%w,y=(rnd(i)*h+t*.32)%h;c.beginPath();c.moveTo(x,y);c.lineTo(x-4,y+15);c.strokeStyle='#acdbff88';c.lineWidth=1.1;c.stroke()}
  if(Weather.kind(forecast[hour][3])==='fog'){box(0,h*.41,w,h*.24,0,grad(h*.41,h*.65,'#e4edf000','#e4edf065','#e4edf000'))}
+ const drift=Math.min(.055,.008+(activeRow().wind||0)*.001)
  for(let i=0;i<forecast[hour][5]*60;i++){
- const r=1+2*rnd(i),x=(rnd(i+11)*w+t*.01+10*Math.cos(t/900+i))%w
+ const r=.8+2.4*rnd(i)
+ const x=(rnd(i+11)*w+t*drift+10*Math.cos(t/900+i)+w)%w
  dot(x,(rnd(i)*h+t*r*.032)%h,r*.67,r*.7,'#ffffffaa')
  }
 }
 requestAnimationFrame(draw)
-if(window.ReactNativeWebView)setTimeout(()=>refresh(),250)
+let checkedAt=Date.now()
+if(window.ReactNativeWebView||location.search==='?live')refresh()
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)return
+ snowUI()
+ if(liveRequested&&Date.now()-checkedAt>10*60000){checkedAt=Date.now();refresh()}
+})
 </script></html>
