@@ -44,6 +44,27 @@ dialog::backdrop{background:#08132035}h2{font-size:21px;margin:0}#choices{displa
 #closet{max-height:80dvh;overflow-y:auto}
 @media(max-width:360px){#dailyBtn{font-size:12px}#bottom{padding-inline:9px}#mode button{padding:0 9px}#feel{font-size:12px}#choices button{min-width:47px;font-size:12px}#dress{font-size:13px}}
 @media(max-height:700px){#hours button{padding-block:4px}#panel{padding:5px 6px}#depth{padding-top:3px}#mode button{min-height:34px}#condition{font-size:16px}#liveStatus{font-size:11px}}
+
+/* Leave room for the preview while the wardrobe is open. */
+main:has(#closet[open]) #summary,main:has(#closet[open]) #bottom{visibility:hidden}
+#closet{width:min(calc(100% - 20px),460px);max-height:60dvh;padding:14px 16px 18px}
+#closet::backdrop{background:linear-gradient(transparent 30%,#0b20384d)}
+#choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:9px 0 12px}
+#choices button{min-width:0;padding:9px 0;font-size:13px;border-radius:17px}
+#choices i{margin-bottom:6px}
+#tip{font-size:13px;line-height:1.35}
+#follow{margin-top:10px}
+#apply{margin-top:12px}
+#summary{text-shadow:0 1px 5px #11274395,0 0 18px #12324a33}
+#liveStatus,#recommend{line-height:1.3}
+#hours button{grid-template-rows:18px 25px auto;white-space:nowrap}
+#hours button span{align-self:center}
+@media(max-height:710px),(max-width:350px){
+ #closet{padding:9px 12px 13px}
+ #closet h2{font-size:19px}#choices button{font-size:12px}
+ #wardrobeRecommendation{font-size:13px;line-height:1.35;margin:2px 0 7px}
+ #choices{margin:6px 0}#follow{margin-top:5px}
+}
 </style>
 <main>
 <canvas></canvas>
@@ -212,9 +233,9 @@ function select(n){
  hour=n
  const [time,t,f,sky,d]=forecast[n]
  $('#temp').textContent=number(t)
- $('#condition').textContent=sky+' · '+time
+ $('#condition').textContent=sky==='Condition unavailable'?time:sky+' · '+time
  const row=activeRow()
- $('#feel').textContent=(f==null?'Feels like unavailable':'Feels like '+number(f))+(row.wind!=null?' · Wind '+Math.round(row.wind)+' km/h':'')+(row.pop!=null?' · Precip '+row.pop+'%':'')
+ $('#feel').textContent=[f!=null&&'Feels like '+number(f),row.wind!=null&&'Wind '+Math.round(row.wind)+' km/h',row.pop!=null&&'Precip '+row.pop+'%'].filter(Boolean).join(' · ')
  updateOutfit()
  range.value=d??0;snowUI()
  if(closet.open)choose($('#auto').checked?Weather.outfit(row).coat??draft:draft)
@@ -225,7 +246,8 @@ function renderHours(){
  $('#hours').replaceChildren()
  forecast.forEach(([time,t],n)=>{
   const b=document.createElement('button')
-  const label=document.createTextNode(time);b.append(label)
+  const shortTime=time.replace(/:00\s*(a|p)\.m\./i,(_,part)=>' '+part.toUpperCase()+'M')
+  const label=document.createTextNode(shortTime);b.append(label)
   b.insertAdjacentHTML('beforeend',icon(n))
   const temp=document.createElement('strong');temp.textContent=number(t);b.append(temp)
   b.onclick=()=>select(n);$('#hours').append(b)
@@ -257,7 +279,7 @@ async function fetchWeather(id,requestId,type='weather'){
  } finally{clearTimeout(timer)}
 }
 function applyWeather(payload,fromCache=false){
- const data=Weather.normalize(payload,place);liveData=data;mode='live';snow=null;level=0
+ const data=Weather.normalize(payload,place);liveData=data;data.cached=fromCache;mode='live';snow=null;level=0
  forecast=data.rows.map(r=>[r.label,r.temp,r.feels,r.condition,0,r.kind==='snow'?2:0])
  $('#place').textContent=place.name+' ▾'
  $('#statusText').textContent='Snow depth unavailable'
@@ -273,7 +295,7 @@ function applyWeather(payload,fromCache=false){
 async function refresh(placeToUse=place){
  const previous=place
  place=placeToUse;liveRequested=true;checkedAt=Date.now();const id=++requestNumber
- $('#liveStatus').textContent='Loading '+place.name+'…'
+ $('#liveStatus').textContent=(mode==='demo'?'Sample · ':'')+'Loading '+place.name+'…'
  $('#locations').close()
  const city=place.id
  const saved=safeCache('snow:'+city)
@@ -321,7 +343,7 @@ outfits.forEach((name,n)=>{
 $('#about').onclick=()=>$('#info').showModal()
 function shareText(){
  const r=activeRow(),rec=Weather.outfit(r)
- const status=mode==='live'?'ECCC observation / forecast':'Sample weather'
+ const status=mode==='live'?(liveData.stale||liveData.cached?'ECCC · may be outdated':'ECCC observation / forecast'):'Sample weather'
  const city=mode==='live'?liveData.place:'Calgary'
  return 'AERIS · Mori | '+city+' · '+number(r.temp)+' · '+(r.condition||forecast[hour][3])+' · '+rec.name+' · '+forecast[hour][0]+(snowNow()?' · '+snow.cm+' cm on ground at '+snow.station+' ('+Weather.fmt(snow.time,liveData.zone)+')':'')+' ('+status+')'
 }
@@ -374,8 +396,8 @@ function backdrop(){
    ['#1b3857','#456784','#809ab1','#dae3f4']:['#163b70','#2768a0','#80bce1','#e7eeff']
  box(0,0,w,h,0,grad(0,h*.56,...sky))
  if(night||dusk)for(let i=0;i<95;i++)dot(rnd(i)*w,rnd(i+99)*h*.38,.4+rnd(i+1),.4+rnd(i+1),night?'#ffffffa8':'#ffffff45')
- if(!overcast||mode==='demo'){
-  const x=w*(time<12?.23:.79),y=h*(dusk?.404:.341)
+ if((!overcast&&row.kind!=='unknown')||(mode==='demo'&&hour<3)){
+  const x=w*(time<12?.14:.86),y=h*(dusk?.411:.39)
   const glow=c.createRadialGradient(x,y,1,x,y,96)
   glow.addColorStop(0,night?'#cce9ff99':'#ffefbdca')
   glow.addColorStop(1,'#ffeed200')
@@ -402,7 +424,8 @@ function backdrop(){
  poly([[x,v],[x-b,v+a*.29],[x-b*.3,v+a*.23],[x,v+a*.15],[x+b,v+a*.27]],'#91abce')
  }
  }
- dot(w*.5,h*.89,w*1.3,h*.313,grad(h*.57,h,'#e6ecff','#7899c6','#14345b'))
+ const bare=mode==='live'&&hour===0&&snowNow()?.cm===0
+ dot(w*.5,h*.89,w*1.3,h*.313,bare?grad(h*.57,h,'#8ca9a6','#46666b','#14345b'):grad(h*.57,h,'#e6ecff','#7899c6','#14345b'))
  if(night)box(0,h*.4,w,h*.6,0,grad(h*.4,h,'#10254c00','#10254c77','#0b1b3b90'))
  c=ctx
 }
@@ -440,7 +463,7 @@ function bunny(t,n){
  if(level>3)dot(-4,n===1||n===3?-160:-149,22,Math.min(8,level/3),'#fff')
 }
 let last=-100,lastPaint=''
-const paintKey=()=>[mode,hour,liveData?.placeId,liveData?.obs,depth,closet.open,coat,draft,forecast[hour][3]].join('|')
+const paintKey=()=>[mode,hour,liveData?.placeId,liveData?.obs,snowNow()?.cm,depth,closet.open,coat,draft,forecast[hour][3]].join('|')
 motion.addEventListener?.('change',()=>{lastPaint=''})
 function draw(now){
  requestAnimationFrame(draw)
@@ -451,10 +474,12 @@ function draw(now){
  const open=closet.open
  if(still&&lastPaint===paintKey()&&sceneKey)return
  if(still)lastPaint=paintKey()
- const key=mode+':'+hour+':'+forecast[hour][3]+':'+(liveData?.obs||'')+':'+(liveData?.placeId||'');if(sceneKey!==key){backdrop();sceneKey=key}
+ const key=mode+':'+hour+':'+forecast[hour][3]+':'+(liveData?.obs||'')+':'+(liveData?.placeId||'')+':'+(snowNow()?.cm===0);if(sceneKey!==key){backdrop();sceneKey=key}
  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(scene,0,0);ctx.scale(ratio,ratio)
- const base=Math.min(h*.626,(open?closet:$('#bottom')).getBoundingClientRect().top-canvas.getBoundingClientRect().top-(open?12:8))
- const scale=Math.max(.2,Math.min(w/330,h/815,(base-$('#summary').getBoundingClientRect().bottom+canvas.getBoundingClientRect().top-10)/192))
+ const origin=canvas.getBoundingClientRect().top
+ const base=Math.min(h*.626,(open?closet:$('#bottom')).getBoundingClientRect().top-origin-(open?18:8))
+ const space=base-(open?$('header'):$('#summary')).getBoundingClientRect().bottom+origin-12
+ const scale=Math.max(.2,Math.min(open?1.35:w/330,open?w/245:h/815,space/192))
  level+=((open?0:depth)-level)*(still?1:1-Math.exp(-dt/135))
  const hop=still||open?0:Math.sin(Math.PI*Math.min(1,(now-jump)/500))*(40+level*.8)*scale
  dot(w/2,base,67*scale,9,'#24497142')
