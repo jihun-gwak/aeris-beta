@@ -100,6 +100,6 @@
     }
     return best
   }
-  root.MoriWeather={nearest,snowEndpoint,snowReading,snowTTL,places,normalize,outfit,kind,fmt,endpoint}
+  root.MoriWeather={cityGrid:id=>points[places.findIndex(p=>p.id===id)]?.map(v=>Math.round(v*20)/20),nearest,snowEndpoint,snowReading,snowTTL,places,normalize,outfit,kind,fmt,endpoint}
   if(typeof module==='object')module.exports=root.MoriWeather
 })(typeof globalThis!=='undefined'?globalThis:this)

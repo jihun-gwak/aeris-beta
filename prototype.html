@@ -49,7 +49,7 @@ input{flex:1;min-width:0;accent-color:white;height:32px;cursor:pointer}output{mi
 dialog{color:white;position:absolute;top:auto;bottom:12px;padding:18px;width:min(95%,460px);border:0;border-radius:30px;background-color:#102343e0;margin:0 auto}
 dialog::backdrop{background:#08132035}#info{margin:auto;bottom:0;top:0;line-height:1.5}#info p{font-size:15px}
 #daily{max-height:65dvh;overflow-y:auto}#daily .day{padding:12px 0;border-bottom:1px solid #ffffff30;font-size:15px;line-height:1.5}#daily .day strong{display:block}
-#locations .location{display:block;width:100%;text-align:left;padding:10px 14px;margin-top:6px}
+#locations{max-height:85dvh;overflow:auto}#places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}#locations .location{display:block;width:100%;text-align:left;padding:10px 14px;margin-top:6px}
 #wardrobeRecommendation{color:#e2efff;margin:5px 0 9px;line-height:1.4}
 #follow{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:15px;min-height:46px;border-top:1px solid #ffffff35;margin-top:12px}
 #auto{appearance:none;flex:none;width:46px;height:26px;border-radius:30px;background:#63758d;padding:3px}
@@ -188,7 +188,7 @@ main:not(.ready)>canvas{visibility:hidden}
 <div class="row"><button id="quest" class="glass" hidden></button></div>
 <div class="glass" id="panel"><div class="row"><button id="live" aria-label="Refresh forecast">Hourly ↻</button><button id="dailyBtn" hidden>Daily forecast</button></div><section id="hours"></section><span aria-live="polite" id="statusText"></span></div>
 </div>
-<div id="welcome" class="glass"><h2>Weather near you</h2><small id="notice" role="status">Find a nearby forecast city. Coordinates stay on this device.</small><button class="primary" id="near">Use my location</button><button id="manual">Choose city</button><button id="retry" hidden>Retry</button></div>
+<div id="welcome" class="glass"><h2>Weather near you</h2><small id="notice" role="status">Match a nearby city or approve a regional forecast.</small><button class="primary" id="near">Use my location</button><button id="manual">Choose city</button><button id="retry" hidden>Retry</button></div>
 <div id="plan" class="page" hidden>
  <div class="eyebrow context"></div><h2>Time outside</h2>
  <div class="seg" id="activity"><button>Walk</button><button>Run</button><button>Ride</button></div>
@@ -207,7 +207,7 @@ main:not(.ready)>canvas{visibility:hidden}
  <div class="row"><button id="addPhoto">＋ Add a photo</button><button id="clearPhoto" hidden>Remove</button></div>
  <input type="file" id="photo" accept="image/*" hidden><img id="preview" alt="Today's photo" hidden>
  <button class="primary" id="saveLog" disabled>Save today</button>
- <small>One entry per city per day, stored only in this browser. Clearing site data removes them.</small>
+ <small>One entry per city per day. Near me entries and plans last only until reload. Clearing site data removes city entries.</small>
  </div>
  <div id="result" role="status"></div><div id="past"></div>
 </div>
@@ -218,8 +218,8 @@ main:not(.ready)>canvas{visibility:hidden}
  <button id="diary"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 3v18m3-12h6m-6 4h4"/></svg>Journal</button>
 </nav>
 <dialog id="closet"><div class="row"><h2>Mori’s wardrobe</h2><button aria-label="Cancel changes" id="cancel">✕</button></div><small id="wardrobeRecommendation"></small><label id="follow">Dress for the weather<input id="auto" type="checkbox" role="switch"></label><div id="choices"></div><small id="tip"></small><button id="apply">Wear this</button></dialog>
-<dialog id="info"><h2>About the forecast</h2><p>Environment and Climate Change Canada provides city forecasts and station measurements. Snow is measured at a station, not your doorstep. The illustration covers Mori at 50 cm.</p><p>Location matches a city within 35 km on this device. Only the selected city is saved for weather. Check <a style="color:white" href="https://weather.gc.ca/">official alerts</a> before heading out.</p><form method="dialog"><button class="primary">Done</button></form></dialog>
-<dialog id="locations"><div class="row"><h2>Choose a city</h2><button id="closeLocations" aria-label="Close">✕</button></div><button id="locate" class="primary">Use my location</button><small id="geoNote">Matches a nearby city on device. GPS coordinates are not saved.</small><div id="places"></div></dialog><dialog id="daily"><div class="row"><h2>Official forecast</h2><button id="closeDaily" aria-label="Close">✕</button></div><div id="dayRows"></div><small>Environment and Climate Change Canada</small></dialog></main>
+<dialog id="info"><h2>About the forecast</h2><p>Environment and Climate Change Canada provides city forecasts and station measurements. Snow is measured at a station, not your doorstep. The illustration covers Mori at 50 cm.</p><p>Canadian cities match within 35 km. Regional forecasts use device time. Only named city selections are remembered.</p><p>Model weather by <a style="color:white" href="https://www.met.no/">MET Norway</a> (<a style="color:white" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). AERIS translates symbols, rounds temperatures and converts wind to km/h. Canadian backup requests use city centres. Check <a style="color:white" href="https://weather.gc.ca/">official alerts</a> before heading out.</p><form method="dialog"><button class="primary">Done</button></form></dialog>
+<dialog id="region"><h2>Regional forecast</h2><p>Share a 0.05° grid point with MET Norway for updates during this session? Your IP may be logged. AERIS keeps precise GPS on this device. Times use your device clock.</p><button id="allowRegion" class="primary">Use regional forecast</button><button id="cancelRegion">Choose a city</button></dialog><dialog id="locations"><div class="row"><h2>Choose a city</h2><button id="closeLocations" aria-label="Close">✕</button></div><button id="locate" class="primary">Use my location</button><small id="geoNote">Matches a nearby city on device. GPS coordinates are not saved.</small><div id="places"></div></dialog><dialog id="daily"><div class="row"><h2>Official forecast</h2><button id="closeDaily" aria-label="Close">✕</button></div><div id="dayRows"></div><small>Environment and Climate Change Canada</small></dialog></main>
 <script>(function(root){
   'use strict'
   const places=[
@@ -322,9 +322,84 @@ main:not(.ready)>canvas{visibility:hidden}
     }
     return best
   }
-  root.MoriWeather={nearest,snowEndpoint,snowReading,snowTTL,places,normalize,outfit,kind,fmt,endpoint}
+  root.MoriWeather={cityGrid:id=>points[places.findIndex(p=>p.id===id)]?.map(v=>Math.round(v*20)/20),nearest,snowEndpoint,snowReading,snowTTL,places,normalize,outfit,kind,fmt,endpoint}
   if(typeof module==='object')module.exports=root.MoriWeather
 })(typeof globalThis!=='undefined'?globalThis:this)
+</script>
+<script>// Shared decoder for the browser, simulator and proxy. Exact GPS never leaves this function.
+(function(root){
+ const H=3600000
+ function point({latitude,longitude,accuracy}={}){
+   if(![latitude,longitude,accuracy].every(Number.isFinite)||Math.abs(latitude)>90||Math.abs(longitude)>180||accuracy<0||accuracy>10000)return null
+   return [latitude,longitude].map(n=>Math.round(n*20)/20)
+ }
+ function valid(pair){
+   if(!Array.isArray(pair)||pair.length!==2)return false
+   const snapped=point({latitude:pair[0],longitude:pair[1],accuracy:0})
+   return !!snapped&&snapped.every((v,i)=>v===pair[i])
+ }
+ function endpoint(pair){
+   if(!valid(pair))throw Error('Invalid grid')
+   return 'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+pair[0]+'&lon='+pair[1]
+ }
+ function description(code=''){
+   const sky=code.split('_')[0]
+   const base={clearsky:'Clear',fair:'Fair',partlycloudy:'Partly cloudy',cloudy:'Cloudy',fog:'Fog'}
+   if(Object.hasOwn(base,sky))return base[sky]
+   if(sky.includes('thunder'))return 'Thunderstorms'
+   const wet=['sleet','snow','rain'].find(k=>sky.includes(k))
+   if(!wet)return 'Condition unavailable'
+   const label=(sky.includes('heavy')?'heavy ':sky.includes('light')?'light ':'')+wet+(sky.includes('showers')?' showers':'')
+   return label[0].toUpperCase()+label.slice(1)
+ }
+ function decode(body,pair,place,now=Date.now()){
+   const [lon,lat]=body?.geometry?.coordinates||[]
+   if(!valid(pair)||![lon,lat].every(Number.isFinite)||Math.abs(lat-pair[0])>.15||Math.abs(lon-pair[1])>.15)throw Error('Wrong grid')
+   const {meta,timeseries}=body.properties
+   const issued=Date.parse(meta.updated_at)
+   if(!Number.isFinite(issued)||issued>now+300000||now-issued>18*H||meta.units.air_temperature!=='celsius'||meta.units.wind_speed!=='m/s')throw Error('Invalid model metadata')
+   const rows=[]
+   for(const item of timeseries){
+     const at=Date.parse(item?.time),d=item?.data,instant=d?.instant?.details
+     const temp=instant?.air_temperature,speed=instant?.wind_speed
+     if(!Number.isFinite(at)||at<=now-H||at>=now+24*H||!Number.isFinite(temp)||temp< -95||temp>65||at<=Date.parse(rows.at(-1)?.time))continue
+     const condition=description(d.next_1_hours?.summary?.symbol_code)
+     rows.push({temp,time:item.time,condition,kind:condition==='Fair'?'clear':root.MoriWeather.kind(condition),label:rows.length?root.MoriWeather.fmt(item.time,place.zone):'Estimate',wind:Number.isFinite(speed)&&speed>=0?speed*3.6:null,pop:null,feels:null})
+   }
+   if(!rows.length||Date.parse(rows[0].time)>now)throw Error('Missing current interval')
+   return {place:place.name,placeId:place.id,zone:place.zone,rows,days:[],station:null,model:true,source:'MET Norway',issued:new Date(issued).toISOString(),obs:rows[0].time,stale:now-issued>12*H}
+ }
+ function createClient(fetcher,clock=Date.now){
+   const records=new Map(),flights=new Map()
+   let blocked=0
+   return async function lookup(pair,place){
+     const key=endpoint(pair)
+     if(records.get(key)?.until>clock())return decode(records.get(key).body,pair,place,clock())
+     if(blocked>clock())throw Error('Provider cooldown')
+     if(!flights.has(key)){
+       flights.set(key,(async()=>{
+         const res=await fetcher(key)
+         if(!res.ok){
+           if([429,503].includes(res.status)){
+             const delay=res.headers?.get('Retry-After')
+             blocked=Math.max(clock()+60000,Number(delay)>0?clock()+Number(delay)*1000:Date.parse(delay)||0)
+           }
+           throw Error('Model unavailable')
+         }
+         const body=await res.json()
+         decode(body,pair,place,clock())
+         const until=Math.max(clock()+3*H,Date.parse(res.headers?.get('expires'))||0)
+         if(records.size>=16)records.delete(records.keys().next().value)
+         records.set(key,{body,until})
+         return body
+       })().finally(()=>flights.delete(key)))
+     }
+     return decode(await flights.get(key),pair,place,clock())
+   }
+ }
+ root.AerisGlobal={point,valid,endpoint,decode,createClient}
+ if(typeof module==='object')module.exports=root.AerisGlobal
+})(globalThis)
 </script>
 <script>// Mori is drawn in local coordinates. The soles are y=0 and the ear tips are y=-192.
 (function(root){
@@ -510,14 +585,31 @@ const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2
 const Weather=MoriWeather
 const outfits=['Puffer','Parka','Knit','Fleece','Tee'],colors=['#ff7840','#269793','#ce7299','#6279ba','#e4b674']
 let forecast=[],hour=0,coat=0,draft=0,depth=0,level=0,jump=-5000,mode='live',liveData=null,requestNumber=0
+const apiRoot=''
+const cities=Weather.places.concat([
+ {id:'seoul',name:'Seoul',zone:'Asia/Seoul',grid:[37.55,127]},
+ {id:'tokyo',name:'Tokyo',zone:'Asia/Tokyo',grid:[35.7,139.7]},
+ {id:'lima',name:'Lima',zone:'America/Lima',grid:[-12.05,-77.05]},
+ {id:'nyc',name:'New York',zone:'America/New_York',grid:[40.7,-74]}
+])
+const modelForecast=AerisGlobal.createClient(async url=>{
+ if(navigator.onLine===false)throw Error('Offline')
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000)
+ try{
+  const res=await fetch(apiRoot?apiRoot+'/model'+new URL(url).search:url,{signal:controller.signal,credentials:'omit'})
+  if(!res.ok)return res
+  const body=await res.json()
+  return {ok:true,headers:res.headers,json:async()=>body}
+ }finally{clearTimeout(timer)}
+})
 let place=Weather.places[0],liveRequested=false,autoDress=true
-try{autoDress=localStorage.autoDress!=='off'&&(localStorage.autoDress==='on'||localStorage.mori==null);coat=Number(localStorage.mori)||0;if(!colors[coat])coat=0;place=Weather.places.find(p=>p.id===localStorage.moriPlace)||place}catch{}
+try{autoDress=localStorage.autoDress!=='off'&&(localStorage.autoDress==='on'||localStorage.mori==null);coat=Number(localStorage.mori)||0;if(!colors[coat])coat=0;place=cities.find(p=>p.id===localStorage.moriPlace)||place}catch{}
 const closet=$('#closet'),motion=matchMedia('(prefers-reduced-motion: reduce)')
 const number=n=>n==null?'–':Math.round(n)+'°'
 const activeRow=()=>liveData?.rows[hour]||{temp:null,kind:'unknown'}
-const clock=new Map(Weather.places.map(p=>[p.zone,new Intl.DateTimeFormat('en-GB',{timeZone:p.zone,hour:'2-digit',hourCycle:'h23'})]))
+const clock=new Map(cities.map(p=>[p.zone,new Intl.DateTimeFormat('en-GB',{timeZone:p.zone,hour:'2-digit',hourCycle:'h23'})]))
 function icon(n){
- const kind=Weather.kind(forecast[n][3])
+ const kind=liveData.rows[n].kind
  const hourLocal=localHour(n)
  const cloud='<path d="M6 15a4 4 0 0 1-.3-8 6.2 6.2 0 0 1 11.9 1 3.5 3.5 0 1 1 .4 7Z" fill="#f4f9ff37"/>'
  const marks={
@@ -606,7 +698,7 @@ async function fetchWeather(id,requestId,type='weather'){
  }
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout)
  try{
-  const url=type==='snow'?Weather.snowEndpoint(id):Weather.endpoint(id)
+  const url=apiRoot?apiRoot+'/'+type+'?city='+encodeURIComponent(id):type==='snow'?Weather.snowEndpoint(id):Weather.endpoint(id)
   const response=await fetch(url,{signal:controller.signal})
   if(!response.ok)throw Object.assign(Error('Service unavailable'),{status:response.status,delay:response.headers?.get('Retry-After')})
   return await response.json()
@@ -636,15 +728,17 @@ function requestWeather(city,type){
  flights.set(key,job);return job
 }
 let sequence=0
-function applyWeather(payload,fromCache=false){
- const data=Weather.normalize(payload,place);if(fromCache&&Date.now()-Math.max(Date.parse(data.obs)||0,Date.parse(data.issued)||0)>6*3600000)throw Error('Expired cache')
+function applyWeather(payload,fromCache=false,model=null){
+ const data=model||Weather.normalize(payload,place);if(fromCache&&Date.now()-Math.max(Date.parse(data.obs)||0,Date.parse(data.issued)||0)>6*3600000)throw Error('Expired cache')
  if(data.stale||fromCache)data.rows[0].label='Earlier'
  const selected=liveData?.placeId===place.id&&hour?liveData.rows[hour]?.time:null
- liveData=data;data.cached=fromCache;mode='live'
+ liveData=data;data.grid=place.grid;data.cached=fromCache;mode='live'
  forecast=data.rows.map(r=>[r.label,r.temp,r.feels,r.condition,0,r.kind==='snow'?2:0])
  $('#place').textContent=place.name+' ▾'
  $('#statusText').textContent='Snow depth unavailable'
  $('#liveStatus').textContent=(fromCache?'Cached':data.stale?'Last report':'ECCC')+(data.rows[0].temp==null?' · Forecast issued ':' · Observed ')+new Intl.DateTimeFormat('en-CA',{timeZone:data.zone,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(data.rows[0].temp==null?data.issued:data.obs))
+ if(data.model&&$('#daily').open)$('#daily').close()
+ if(data.model)$('#liveStatus').textContent='MET Norway · '+(data.stale?'Older model':'Model')+' issued '+new Intl.DateTimeFormat('en-CA',{timeZone:data.zone,month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(data.issued))
  $('#dayRows').replaceChildren()
  data.days.forEach(d=>{
   let block=document.createElement('div');block.className='day'
@@ -653,10 +747,17 @@ function applyWeather(payload,fromCache=false){
  })
  setButtons();renderHours();select(Math.max(data.rows[0].temp==null?1:0,data.rows.findIndex(r=>selected&&r.time===selected)));$('#welcome').hidden=true;$('main').classList.add('ready');if(!w||!h)resize()
 }
+function unavailable(reason){
+ liveData=null;forecast=[];clearTimeout(snowExpiry);snow=null;depth=level=0
+ $('main').classList.remove('ready')
+ $('#condition').textContent=$('#feel').textContent=$('#recommend').textContent=$('#liveStatus').textContent='';$('#daily').close();$('#dayRows').replaceChildren();$('#dailyBtn').hidden=true
+ $('#temp').textContent='';$('#hours').replaceChildren();$('#notice').textContent=place.name+' unavailable. '+reason+'. Retry or choose another city.'
+ $('#welcome').hidden=false;$('#near').hidden=false;$('#retry').hidden=false
+}
 async function refresh(placeToUse=place){
  if(!$('#locations').open&&placeToUse===place&&flights.has(place.id+':weather'))return
  geoSerial++;place=placeToUse;liveRequested=true;checkedAt=Date.now();const id=++requestNumber
- if(liveData?.placeId!==place.id){
+ if(liveData?.placeId!==place.id||place.id==='nearby'&&place.grid!==liveData.grid){
    liveData=null;forecast=[];clearTimeout(snowExpiry);snow=null;depth=level=0
    $('main').classList.remove('ready');$('#place').textContent=place.name+' ▾'
    $('#welcome').hidden=false;$('#notice').textContent='Loading '+place.name+'…';$('#near').hidden=true;$('#retry').hidden=true
@@ -664,7 +765,18 @@ async function refresh(placeToUse=place){
  if(!liveData)$('#liveStatus').textContent='Loading '+place.name+'…'
  $('#locations').close()
  const city=place.id
- const cached=safeCache(city)
+ const cached=place.grid?null:safeCache(city)
+ if(place.grid){
+   try{
+    const result=await modelForecast(place.grid,place)
+    if(id!==requestNumber)return
+    applyWeather(null,false,result)
+    try{if(city==='nearby')localStorage.removeItem('moriPlace');else localStorage.moriPlace=city}catch{}
+   }catch{
+    if(id===requestNumber)unavailable(navigator.onLine===false?'Offline':'Update failed')
+   }
+   return
+ }
  if(cached&&!liveData)try{applyWeather(cached,true)}catch{}
  const saved=safeCache('snow:'+city)
  const cachedSnow=Weather.snowReading(saved,city)
@@ -675,16 +787,19 @@ async function refresh(placeToUse=place){
   const payload=await requestWeather(city,'weather')
   if(id!==requestNumber)return
   const incoming=Weather.normalize(payload,place)
-  if(liveData?.placeId===city&&Date.parse(incoming.obs)<Date.parse(liveData.obs)&&Date.parse(incoming.issued)<=Date.parse(liveData.issued))throw Error('Older response')
+  if(!liveData?.model&&liveData?.placeId===city&&Date.parse(incoming.obs)<Date.parse(liveData.obs)&&Date.parse(incoming.issued)<=Date.parse(liveData.issued))throw Error('Older response')
   applyWeather(payload);storeCache(city,payload)
  }catch(error){
   if(id!==requestNumber)return
   const reason=navigator.onLine===false?'Offline':error.status===429?'Rate limited · try later':'Update failed'
-  try{if(!cached)throw Error('No cache');applyWeather(cached,true);$('#liveStatus').textContent=reason+' · '+$('#liveStatus').textContent}
-  catch{
-    liveData=null;forecast=[];$('main').classList.remove('ready')
-    $('#temp').textContent='';$('#hours').replaceChildren();$('#notice').textContent=place.name+' unavailable. '+reason+'. Retry or choose another city.'
-    $('#welcome').hidden=false;$('#near').hidden=false;$('#retry').hidden=false;return
+  try{
+   const result=await modelForecast(Weather.cityGrid(city),place)
+   if(id!==requestNumber)return
+   applyWeather(null,false,result)
+  }catch{
+   if(id!==requestNumber)return
+   try{if(!cached)throw Error('No cache');applyWeather(cached,true);$('#liveStatus').textContent=reason+' · '+$('#liveStatus').textContent}
+   catch{unavailable(reason);return}
   }
  }
  try{localStorage.moriPlace=city}catch{}
@@ -709,8 +824,19 @@ function locate(){
  const done=coords=>{
    if(ticket!==geoSerial)return
    const matched=Weather.nearest(coords)
-   if(!matched)return fail('No supported city within 35 km or location too imprecise. Choose a city below.')
-   refresh(matched)
+   if(matched)return refresh(matched)
+   const grid=AerisGlobal.point(coords)
+   if(!grid)return fail('Location too imprecise. Choose a city.')
+   $('#locations').close()
+   $('#region').showModal()
+   $('#allowRegion').onclick=()=>{
+     $('#region').close()
+     const zone=Intl.DateTimeFormat().resolvedOptions().timeZone
+     clock.set(zone,new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',hourCycle:'h23'}))
+     refresh({id:'nearby',name:'Near me',grid,zone})
+   }
+   $('#cancelRegion').onclick=()=>{$('#region').close();$('#manual').click()}
+   $('#region').oncancel=()=>{$('#notice').textContent='Choose a city or use your location.'}
  }
  const denied=()=>fail('Location unavailable. Allow location access or choose a city.')
  if(window.webkit?.messageHandlers?.aerisLocation){
@@ -721,14 +847,14 @@ function locate(){
  else denied()
 }
 $('#near').onclick=$('#locate').onclick=locate
-$('#gps').onclick=$('#manual').onclick=()=>{$('#geoNote').textContent='Coordinates stay on this device. Only your city is saved.';$('#locations').showModal()}
+$('#gps').onclick=$('#manual').onclick=()=>{$('#geoNote').textContent='City matching stays on device. Regional forecasts ask before sharing a rounded location.';$('#locations').showModal()}
 $('#retry').onclick=()=>refresh()
 $('#place').onclick=()=>$('#locations').showModal()
 $('#closeLocations').onclick=()=>{geoSerial++;$('#locations').close()}
 $('#locations').oncancel=()=>geoSerial++
 $('#dailyBtn').onclick=()=>$('#daily').showModal()
 $('#closeDaily').onclick=()=>$('#daily').close()
-Weather.places.forEach(p=>{
+cities.forEach(p=>{
  const b=document.createElement('button');b.className='glass location';b.textContent=p.name;b.onclick=()=>refresh(p);$('#places').append(b)
 })
 
@@ -937,7 +1063,7 @@ let remembered=false
 try{remembered=localStorage.moriPlace===place.id}catch{}
 if(remembered)refresh()
 function refreshIfDue(){
- if(document.hidden||!liveRequested)return
+ if(document.hidden||!liveRequested||$('#region').open)return
  if(liveData)snowUI()
  if(Date.now()-checkedAt>10*60000&&!closet.open&&!$('#locations').open&&$('#journal').hidden&&$('#plan').hidden)refresh()
 }
@@ -946,8 +1072,9 @@ window.addEventListener('online',()=>{if(liveRequested&&(!liveData||liveData.cac
 setInterval(refreshIfDue,60000)
 </script>
 <script>;(()=>{
- const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
- const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
+ const regional=new Map()
+ const read=(key,fallback)=>{if(key.endsWith(':nearby'))return regional.get(key+liveData.grid)??fallback;try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+ const write=(key,value)=>{if(key.endsWith(':nearby')){regional.set(key+liveData.grid,value);return true}try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
  const city=()=>liveData?.place||'Calgary'
  const zone=()=>liveData?.zone||Weather.places[0].zone
  const today=()=>Routine.day(zone())
@@ -956,7 +1083,7 @@ setInterval(refreshIfDue,60000)
  const planKey=()=>'aeris:plan:'+scope()
  const logs=()=>read(logKey(),[])
  window.comfortShift=()=>Routine.offset(logs())
- const label=()=>city()+' · '+(liveData.stale||liveData.cached?'Outdated forecast':'Live forecast')
+ const label=()=>city()+' · '+(liveData.stale||liveData.cached?'Outdated forecast':liveData.model?'Model forecast':'Live forecast')
  const heading=(parent,tag,value,cls)=>{
    const el=document.createElement(tag);el.textContent=value
    if(cls)el.className=cls
@@ -1048,7 +1175,7 @@ setInterval(refreshIfDue,60000)
    const card=$('#todayCard');card.replaceChildren()
    heading(card,'div',today()+' · Now','eyebrow')
    heading(card,'strong',number(now.temp)+' · '+now.condition)
-   heading(card,'small','Mori wears '+(outfits[look]||'custom layers')+' · '+(liveData.cached||liveData.stale?'Cached / outdated':'Current observation'))
+   heading(card,'small','Mori wears '+(outfits[look]||'custom layers')+' · '+(liveData.cached||liveData.stale?'Cached / outdated':liveData.model?'Model estimate':'Current observation'))
    $('#saveLog').textContent=!canLog()?'Refresh weather to log':entry?'Update today':'Save today'
    week.replaceChildren();past.replaceChildren()
    const midnight=Date.parse(today()+'T00:00:00Z')
