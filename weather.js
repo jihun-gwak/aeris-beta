@@ -6,6 +6,14 @@
     {id:'bc-74',name:'Vancouver',zone:'America/Vancouver'},
     {id:'on-143',name:'Toronto',zone:'America/Toronto'}
   ]
+  const points=[[51.045,-114.072],[51.178,-115.571],[49.283,-123.121],[43.653,-79.383]]
+  function nearest({latitude:lat,longitude:lon,accuracy}={}){
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180||!Number.isFinite(accuracy)||accuracy<0||accuracy>10000)return null
+    const rad=Math.PI/180
+    const distances=points.map(([a,b])=>12742*Math.asin(Math.sqrt(Math.sin((a-lat)*rad/2)**2+Math.cos(a*rad)*Math.cos(lat*rad)*Math.sin((b-lon)*rad/2)**2)))
+    const km=Math.min(...distances)
+    return km+accuracy/1000<=35?places[distances.indexOf(km)]:null
+  }
   // Values in City Page Weather come from localized objects.
   const en=x=>x==null?null:typeof x==='object'?x.en??en(x.value):x;
   const num=x=>{let v=en(x);return v==null||typeof v==='boolean'||String(v).trim()===''||!Number.isFinite(Number(v))?null:Number(v)}
@@ -39,28 +47,30 @@
     if(!p||p.identifier!==place.id||text(p.name)!==place.name)throw Error('Unexpected weather location')
     const c=p.currentConditions
     const obs=validTime(c?.timestamp),issued=validTime(p.forecastGroup?.timestamp)
-    if(!obs||!issued)throw Error('Missing observation or forecast time')
-    const currentAge=now-Date.parse(obs),forecastAge=now-Date.parse(issued)
+    if(!obs&&!issued)throw Error('Missing timestamps')
+    const currentAge=obs?now-Date.parse(obs):Infinity,forecastAge=issued?now-Date.parse(issued):Infinity
     if(currentAge< -300000||forecastAge< -300000)throw Error('Future observation or forecast time')
-    const stale=currentAge>2*3600000||forecastAge>24*3600000
+    const stale=currentAge>2*3600000,expired=forecastAge>24*3600000
     const make=(o,isNow)=>{
       const condition=text(o.condition)||'Condition unavailable'
       return {label:isNow?'Now':fmt(o.timestamp,place.zone),temp:num(o.temperature),feels:num(o.windChill)??num(o.humidex),condition,kind:kind(condition),
         time:isNow?obs:o.timestamp,wind:num(o.wind?.speed),pop:isNow?null:num(o.lop)}
     }
-    const current=make(c,true);
-    const next=(Array.isArray(p.hourlyForecastGroup?.hourlyForecasts)?p.hourlyForecastGroup.hourlyForecasts:[])
-      .filter(o=>validTime(o.timestamp)&&Date.parse(o.timestamp)>now&&num(o.temperature)!=null)
+    const current=make(c||{},true);
+    if(!obs||currentAge>6*3600000)Object.assign(current,{temp:null,feels:null,condition:'Observation unavailable',kind:'unknown',wind:null})
+    if(stale)current.label='Earlier'
+    const next=expired?[]:(Array.isArray(p.hourlyForecastGroup?.hourlyForecasts)?p.hourlyForecastGroup.hourlyForecasts:[])
+      .filter(o=>validTime(o?.timestamp)&&Date.parse(o.timestamp)>now&&num(o.temperature)!=null)
       .sort((a,b)=>Date.parse(a.timestamp)-Date.parse(b.timestamp)).slice(0,23).map(o=>make(o,false))
     if(current.temp==null&&!next.length)throw Error('No usable temperature data')
-    const days=(Array.isArray(p.forecastGroup?.forecasts)?p.forecastGroup.forecasts:[]).slice(0,14).map(f=>({
+    const days=expired?[]:(Array.isArray(p.forecastGroup?.forecasts)?p.forecastGroup.forecasts:[]).filter(Boolean).slice(0,14).map(f=>({
       name:text(f.period?.textForecastName)||text(f.period?.value),
       summary:text(f.textSummary),
       temp:num(f.temperatures?.temperature?.[0]),
       kind:kind(text(f.abbreviatedForecast?.textSummary))
     })).filter(f=>f.name&&f.summary)
-    return {place:place.name,placeId:place.id,zone:place.zone,obs,issued,stale,
-      source:'Environment and Climate Change Canada',station:text(c.station?.value)||null,rows:[current,...next],days}
+    return {place:place.name,placeId:place.id,zone:place.zone,obs,issued,stale,expired,
+      source:'Environment and Climate Change Canada',station:text(c?.station?.value)||null,rows:[current,...next],days}
   }
   const endpoint=id=>{
     if(!places.some(p=>p.id===id))throw Error('Unsupported place')
@@ -90,6 +100,6 @@
     }
     return best
   }
-  root.MoriWeather={snowEndpoint,snowReading,snowTTL,places,normalize,outfit,kind,fmt,endpoint}
+  root.MoriWeather={nearest,snowEndpoint,snowReading,snowTTL,places,normalize,outfit,kind,fmt,endpoint}
   if(typeof module==='object')module.exports=root.MoriWeather
 })(typeof globalThis!=='undefined'?globalThis:this)
